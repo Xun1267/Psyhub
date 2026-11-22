@@ -28,6 +28,9 @@
     for (const element of document.body.children) {
       if (element.matches('main,section,header,.container,.timeline-container')) element.classList.add('site-stage');
     }
+    const updateScroll = () => shell.classList.toggle('is-scrolled', window.scrollY > 24);
+    window.addEventListener('scroll', updateScroll, { passive: true });
+    updateScroll();
     const menu = shell.querySelector('.site-menu');
     const menuToggle = shell.querySelector('.site-menu-toggle');
     menu?.addEventListener('toggle', () => menuToggle.setAttribute('aria-expanded', String(menu.open)));
@@ -48,7 +51,12 @@
       indicator.className = 'site-nav-indicator';
       indicator.setAttribute('aria-hidden', 'true');
       links.prepend(indicator);
+      let frame;
       function moveTo(target, keyboard = false) {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => positionIndicator(target, keyboard));
+      }
+      function positionIndicator(target, keyboard) {
         indicator.style.transition = keyboard || reducedMotion.matches ? 'none' : '';
         indicator.style.width = `${target.offsetWidth}px`;
         indicator.style.transform = `translateX(${target.offsetLeft}px)`;

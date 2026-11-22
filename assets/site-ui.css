@@ -295,7 +295,17 @@ body[data-site-page='resources'] > main { padding-top: 30px; }
 .site-topic-links { width: min(1180px, calc(100% - 40px)); margin: 0 auto 24px; display: flex; flex-wrap: wrap; gap: 8px; }
 .site-topic-links a { color: #475569; text-decoration: none; padding: 9px 16px; border-radius: 14px; font-size: 16px; }
 .site-topic-links a:hover, .site-topic-links a[aria-current='page'] { background: rgb(255 255 255 / .7); box-shadow: var(--site-rim); }
-@media (min-width: 1001px) and (max-width: 1160px) {
+@media (min-width: 1001px) and (max-width: 1023px) {
   .site-shell .site-nav-links { display: none; }
   .site-mobile-links { display: block; }
 }
+
+@media (min-width: 1024px) and (max-width: 1180px) {
+  .site-shell .site-navbar { gap: 8px; }
+  .site-nav-links > a { padding: 10px 9px; font-size: 14.5px; }
+  .site-brand-name { font-size: 40px; }
+}
+.site-shell a[href*=".notion.site/"]::after { content: "↗"; margin-left: 3px; font: 12px sans-serif; color: #64748b; }
+.site-shell .site-navbar { transition: background-color 200ms ease, box-shadow 200ms ease; }
+.site-shell.is-scrolled .site-navbar { background-color: rgb(248 247 244 / .78); box-shadow: var(--site-rim), 0 8px 28px -14px rgb(51 65 85 / .24); }
+.site-nav-links > a:active { scale: .97; }

@@ -4,226 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Noven · 心理学学习系统</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=ZCOOL+QingKe+HuangYou&display=swap');
-
-        body {
-            font-family: 'Inter', 'Noto Sans SC', sans-serif;
-            background-color: #F8F7F4; /* 燕麦暖白色 */
-            color: #3f3f46;
-            overflow-x: hidden;
-        }
-
-        .font-artistic {
-            font-family: 'Dancing Script', cursive;
-        }
-
-        /* 极简网格背景 */
-        .grid-bg {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background-image:
-                radial-gradient(ellipse at 5% 5%, rgba(204,227,222,.7), transparent 55%),
-                radial-gradient(ellipse at 95% 95%, rgba(226,217,243,.6), transparent 60%),
-                linear-gradient(to right, rgba(0,0,0,0.03) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(0,0,0,0.03) 1px, transparent 1px);
-            background-size: auto, auto, 32px 32px, 32px 32px;
-            z-index: -3;
-        }
-
-        /* 氛围光晕 */
-        .ambient-blob {
-            display: none;
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(100px);
-            z-index: -2;
-            opacity: 0.6;
-            animation: slow-flow 25s infinite alternate ease-in-out;
-        }
-        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: #cce3de; }
-        .blob-2 { bottom: -10%; right: -10%; width: 60vw; height: 60vw; background: #e2d9f3; animation-delay: -5s; }
-        .blob-3 { top: 40%; left: 30%; width: 45vw; height: 45vw; background: #fdf0d5; animation-delay: -10s; }
-
-        @keyframes slow-flow {
-            0% { transform: translate(0, 0) scale(1); }
-            50% { transform: translate(4%, 6%) scale(1.1); }
-            100% { transform: translate(-3%, -4%) scale(0.95); }
-        }
-
-        /* 液态毛玻璃 (Liquid Glass) */
-        .liquid-glass {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.3) 100%);
-            border-top: 1px solid rgba(255, 255, 255, 1);
-            border-left: 1px solid rgba(255, 255, 255, 1);
-            border-right: 1px solid rgba(255, 255, 255, 0.4);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.4);
-            box-shadow: inset 0 0 16px rgba(255, 255, 255, 0.5),
-                        0 10px 30px -10px rgba(0, 0, 0, 0.05);
-        }
-
-        nav > .liquid-glass { background: rgba(255,255,255,.92); backdrop-filter: blur(8px); }
-        .card-hover { transition: transform 180ms ease-out, box-shadow 180ms ease-out; }
-        .card-hover:hover {
-            transform: translateY(-4px);
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.5) 100%);
-            box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.8),
-                        0 16px 40px -12px rgba(0, 0, 0, 0.08);
-        }
-
-        .btn-solid { background: #27272a; color: #ffffff; transition: background-color 180ms ease, transform 160ms ease-out; }
-        .btn-solid:hover { background: #3f3f46; transform: scale(0.98); }
-
-        /* SVG 连线动画 */
-        .svg-node {
-            opacity: 0;
-            transform: translateY(18px) scale(0.985);
-            transform-origin: center;
-            animation: svg-in .25s ease-out forwards;
-            animation-delay: var(--enter-delay, 0s);
-        }
-
-        .svg-bubble {
-            transform-origin: center;
-        }
-
-        .svg-node:hover .svg-bubble,
-        .svg-node.tooltip-active .svg-bubble {
-            filter: drop-shadow(0 16px 24px rgba(15, 23, 42, 0.16)) drop-shadow(0 6px 10px rgba(15, 23, 42, 0.10));
-            transition: filter 0.3s ease; /* 增加阴影过渡 */
-        }
-
-        .svg-node circle {
-            transition: stroke 0.3s ease, stroke-width 0.3s ease; /* 增加描边过渡 */
-        }
-
-        .svg-node:hover circle,
-        .svg-node.tooltip-active circle {
-            stroke: #0f172a;
-            stroke-width: 3.25;
-        }
-
-        .svg-tooltip {
-            position: absolute;
-            left: 0;
-            top: 0;
-            z-index: 30;
-            width: min(360px, calc(100vw - 32px));
-            opacity: 0;
-            transform: translateY(10px) scale(0.98);
-            pointer-events: none;
-            transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        /* 解决气泡闪烁：增加一个 invisible 状态用于初始定位 */
-        .svg-tooltip.invisible {
-            opacity: 0 !important;
-            visibility: hidden;
-            transition: none !important;
-        }
-
-        .svg-tooltip.open {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-
-        .svg-tooltip-card {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.55) 100%);
-            backdrop-filter: blur(20px) saturate(160%);
-            -webkit-backdrop-filter: blur(20px) saturate(160%);
-            border: 1px solid rgba(255, 255, 255, 0.85);
-            box-shadow: 0 18px 55px rgba(15, 23, 42, 0.14);
-            border-radius: 16px;
-            padding: 14px 14px 12px 14px;
-        }
-
-        .svg-tooltip-title {
-            font-size: 14px;
-            font-weight: 700;
-            color: #0f172a;
-            letter-spacing: 0.2px;
-            line-height: 1.25;
-        }
-
-        .svg-tooltip-sub {
-            margin-top: 6px;
-            font-size: 12px;
-            color: rgba(15, 23, 42, 0.72);
-            line-height: 1.5;
-        }
-
-        .svg-tooltip-sub b {
-            color: rgba(15, 23, 42, 0.9);
-            font-weight: 700;
-        }
-
-        @keyframes node-float {
-            0% { transform: translateY(0px); }
-            100% { transform: translateY(-6px); }
-        }
-        .svg-line { stroke-dasharray: 60; }
-        @keyframes dash-flow { to { stroke-dashoffset: -600; } }
-
-        @keyframes svg-in {
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        .page-enter {
-            opacity: 0;
-            transform: translateY(18px);
-            animation: page-in .25s ease-out forwards;
-            animation-delay: var(--enter-delay, 0s);
-        }
-
-        @keyframes page-in {
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .page-enter, .svg-node, .svg-bubble, .svg-line, .ambient-blob {
-                animation: none !important;
-                opacity: 1 !important;
-                transform: none !important;
-            }
-        }
-
-        /* 滚动丝滑浮现特效 (Scroll Reveal) */
-        .reveal-up {
-            opacity: 1;
-            transform: none;
-        }
-        .reveal-up.active {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-        .delay-100 { transition-delay: 100ms; }
-        .delay-200 { transition-delay: 200ms; }
-        .delay-300 { transition-delay: 300ms; }
-
-        /* 移动端菜单过渡动画 */
-        #mobile-menu {
-            display: none;
-        }
-        #mobile-menu.open {
-            display: flex;
-            max-height: calc(100dvh - 110px);
-            overflow-y: auto;
-            overscroll-behavior: contain;
-        }
-        #mobile-menu > * { flex-shrink: 0; }
-        a:focus-visible, button:focus-visible { outline: 2px solid #475569; outline-offset: 4px; }
-        @media (min-width: 1024px) { #mobile-menu.open { display: none; } }
-        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; } }
-    </style>
-  <link rel="stylesheet" href="assets/site-ui.css">
-  <script src="assets/site-ui.js"></script>
-  <link rel="preload" href="assets/fonts/noven-wordmark.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/fonts/noven-ui.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/fonts/noven-editorial-title.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="assets/site-ui.css">
+    <link rel="preload" href="assets/fonts/noven-wordmark.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="assets/fonts/noven-ui.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="assets/fonts/noven-editorial-title.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="assets/home.css">
 </head>
 <body class="site-ui" data-site-section="home" data-site-page="home">
 <!-- SITE SHELL START -->
@@ -265,21 +50,12 @@
 <div class="site-page-anchor" id="site-page-start" tabindex="-1"></div>
 <!-- SITE SHELL END -->
 
-    <!-- 背景层 -->
-    <div class="grid-bg"></div>
-    <div class="ambient-blob blob-1"></div>
-    <div class="ambient-blob blob-2"></div>
-    <div class="ambient-blob blob-3"></div>
-
-    <!-- 导航栏 -->
-
-
     <!-- 主体区域 -->
-    <main class="relative pt-32 lg:pt-36 pb-20 min-h-[85vh] flex items-center">
-        <div class="max-w-6xl mx-auto px-6 w-full lg:flex lg:items-center lg:gap-16 flex-col lg:flex-row">
+    <main class="home-hero">
+        <div class="hero-layout">
 
-            <!-- 左侧：实用导向面板 (在移动端放在下方) -->
-            <div class="w-full lg:w-1/2 mb-12 lg:mb-0 mt-8 lg:mt-0 page-enter" style="--enter-delay: 0.15s;">
+            <!-- 左侧：实用导向面板 -->
+            <div class="hero-intro">
                 <p class="site-hero-kicker">NOVEN / PSYCHOLOGY NOTES</p>
                 <h1 class="site-hero-title">心理学<br><span>学习系统</span></h1>
                 <div class="site-hero-actions">
@@ -288,16 +64,16 @@
                 </div>
 
                 <!-- 动态时间进度看板 -->
-                <div class="liquid-glass rounded-2xl p-6 sm:flex gap-6 items-center mx-auto lg:mx-0 max-w-md lg:max-w-none">
+                <div class="progress-panel">
                     <div class="flex-1 mb-4 sm:mb-0">
-                        <div class="flex justify-between items-end mb-2">
+                        <div class="progress-header">
                             <div class="text-sm font-semibold text-slate-700" id="target-year">考研复习进度</div>
                             <div class="text-xs font-bold text-slate-800" id="progress-text">0%</div>
                         </div>
-                        <div class="w-full bg-black/5 rounded-full h-2 overflow-hidden border border-black/5">
+                        <div class="progress-track">
                             <div class="bg-slate-700 h-2 rounded-full transition-all duration-1000 ease-out" id="progress-bar" style="width: 0%"></div>
                         </div>
-                        <div class="mt-2 flex justify-between text-xs text-slate-500">
+                        <div class="progress-note">
                             <span id="days-left">距初试约 -- 天</span>
                             <span>保持专注，稳步向前</span>
                         </div>
@@ -305,79 +81,70 @@
                 </div>
             </div>
 
-            <!-- 右侧：七大学科结构图 (艺术级缩放，发心与社心位置对调) -->
-            <div class="w-full lg:w-1/2 flex justify-center relative mb-8 lg:mb-0 page-enter" style="--enter-delay: 0.25s;">
-                <!-- 扩大画布至600x600，并添加响应式类确保不溢出 -->
-                <svg viewBox="-24 -24 648 648" fill="none" xmlns="http://www.w3.org/2000/svg" class="relative z-10 drop-shadow-md w-full max-w-[400px] lg:max-w-[600px] h-auto mx-auto">
+            <!-- 右侧：七大学科结构图 -->
+            <div class="graph-panel">
+                <svg id="discipline-graph" viewBox="-24 -24 648 648" fill="none" xmlns="http://www.w3.org/2000/svg" class="relative z-10 w-full max-w-[400px] lg:max-w-[580px] h-auto mx-auto">
 
-                    <!-- 自由连接线 (扩大40%间距后重新计算的坐标) -->
-                    <g stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" class="svg-line">
-                        <path d="M132 104 L468 76" /> <path d="M132 104 L384 272" /> <path d="M132 104 L90 328" />
-                        <path d="M384 272 L468 76" /> <path d="M384 272 L496 454" /> <path d="M384 272 L286 524" />
-                        <path d="M496 454 L286 524" /> <path d="M286 524 L118 496" /> <path d="M118 496 L90 328" />
-                        <path d="M90 328 L286 524" stroke-dasharray="4 6" stroke="#e2e8f0" />
+                    <!-- 学科关联连线（带节点标识以便悬停高亮） -->
+                    <g stroke="#cbd5e1" stroke-width="1.4" stroke-linecap="round">
+                        <path class="svg-edge" data-from="puxin" data-to="shexin" d="M132 104 L468 76" />
+                        <path class="svg-edge" data-from="puxin" data-to="shiyan" d="M132 104 L384 272" />
+                        <path class="svg-edge" data-from="puxin" data-to="jiaoxin" d="M132 104 L90 328" />
+                        <path class="svg-edge" data-from="shiyan" data-to="shexin" d="M384 272 L468 76" />
+                        <path class="svg-edge" data-from="shiyan" data-to="tongji" d="M384 272 L496 454" />
+                        <path class="svg-edge" data-from="shiyan" data-to="celiang" d="M384 272 L286 524" />
+                        <path class="svg-edge" data-from="tongji" data-to="celiang" d="M496 454 L286 524" />
+                        <path class="svg-edge" data-from="celiang" data-to="faxin" d="M286 524 L118 496" />
+                        <path class="svg-edge" data-from="faxin" data-to="jiaoxin" d="M118 496 L90 328" />
+                        <path class="svg-edge" data-from="jiaoxin" data-to="celiang" d="M90 328 L286 524" stroke-dasharray="4 6" stroke="#d4d4d8" />
                     </g>
 
-                    <!-- 节点大小保持极致艺术落差感，位置向外围拓展40% -->
-
-                    <!-- 1. 普心 (绝对核心, 占据左上主视野) -->
-                    <g class="svg-node" data-key="puxin" tabindex="0" style="--enter-delay: 0.20s;">
-                        <g class="svg-bubble">
-                            <circle cx="132" cy="104" r="100" fill="rgba(255,255,255,0.85)" stroke="#71717a" stroke-width="3"/>
-                        </g>
-                        <text x="132" y="114" font-family="sans-serif" font-size="33" font-weight="600" fill="#3f3f46" text-anchor="middle">普心</text>
+                    <!-- 1. 普心（增加外围同心虚线刻度环） -->
+                    <g class="svg-node" data-key="puxin" tabindex="0">
+                        <circle cx="132" cy="104" r="110" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 5" opacity="0.85"/>
+                        <circle class="main-circle" cx="132" cy="104" r="100" fill="rgba(255,255,255,0.86)" stroke="#64748b" stroke-width="2.4"/>
+                        <text x="132" y="104" font-size="42" font-weight="600" fill="#2d303b" text-anchor="middle" dominant-baseline="central">普心</text>
                     </g>
 
-                    <!-- 2. 实验 (方法论核心, 中心偏右) -->
-                    <g class="svg-node" data-key="shiyan" tabindex="0" style="--enter-delay: 0.30s;">
-                        <g class="svg-bubble">
-                            <circle cx="384" cy="272" r="80" fill="rgba(255,255,255,0.85)" stroke="#71717a" stroke-width="2.5"/>
-                        </g>
-                        <text x="384" y="280" font-family="sans-serif" font-size="28" font-weight="600" fill="#52525b" text-anchor="middle">实验</text>
+                    <!-- 2. 实验（方法论核心） -->
+                    <g class="svg-node" data-key="shiyan" tabindex="0">
+                        <circle cx="384" cy="272" r="89" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 5" opacity="0.75"/>
+                        <circle class="main-circle" cx="384" cy="272" r="80" fill="rgba(255,255,255,0.86)" stroke="#71717a" stroke-width="2"/>
+                        <text x="384" y="272" font-size="38" font-weight="600" fill="#3f3f46" text-anchor="middle" dominant-baseline="central">实验</text>
                     </g>
 
-                    <!-- 3. 社心 (右上角外围) -->
-                    <g class="svg-node" data-key="shexin" tabindex="0" style="--enter-delay: 0.40s;">
-                        <g class="svg-bubble">
-                            <circle cx="468" cy="76" r="32" fill="rgba(255,255,255,0.85)" stroke="#a1a1aa" stroke-width="1.5"/>
-                        </g>
-                        <text x="468" y="82" font-family="sans-serif" font-size="21" font-weight="500" fill="#71717a" text-anchor="middle">社心</text>
+                    <!-- 3. 社心 -->
+                    <g class="svg-node" data-key="shexin" tabindex="0">
+                        <circle class="main-circle" cx="468" cy="76" r="39" fill="rgba(255,255,255,0.86)" stroke="#94a3b8" stroke-width="1.5"/>
+                        <text x="468" y="76" font-size="28" font-weight="500" fill="#52525b" text-anchor="middle" dominant-baseline="central">社心</text>
                     </g>
 
-                    <!-- 4. 统计 (右下角拓展) -->
-                    <g class="svg-node" data-key="tongji" tabindex="0" style="--enter-delay: 0.50s;">
-                        <g class="svg-bubble">
-                            <circle cx="496" cy="454" r="63" fill="rgba(255,255,255,0.85)" stroke="#71717a" stroke-width="2"/>
-                        </g>
-                        <text x="496" y="462" font-family="sans-serif" font-size="27" font-weight="500" fill="#52525b" text-anchor="middle">统计</text>
+                    <!-- 4. 统计 -->
+                    <g class="svg-node" data-key="tongji" tabindex="0">
+                        <circle class="main-circle" cx="496" cy="454" r="63" fill="rgba(255,255,255,0.86)" stroke="#71717a" stroke-width="1.8"/>
+                        <text x="496" y="454" font-size="34" font-weight="500" fill="#3f3f46" text-anchor="middle" dominant-baseline="central">统计</text>
                     </g>
 
-                    <!-- 5. 测量 (底部深处) -->
-                    <g class="svg-node" data-key="celiang" tabindex="0" style="--enter-delay: 0.60s;">
-                        <g class="svg-bubble">
-                            <circle cx="286" cy="524" r="51" fill="rgba(255,255,255,0.85)" stroke="#a1a1aa" stroke-width="1.5"/>
-                        </g>
-                        <text x="286" y="531" font-family="sans-serif" font-size="24" font-weight="500" fill="#71717a" text-anchor="middle">测量</text>
+                    <!-- 5. 测量 -->
+                    <g class="svg-node" data-key="celiang" tabindex="0">
+                        <circle class="main-circle" cx="286" cy="524" r="51" fill="rgba(255,255,255,0.86)" stroke="#94a3b8" stroke-width="1.5"/>
+                        <text x="286" y="524" font-size="31" font-weight="500" fill="#52525b" text-anchor="middle" dominant-baseline="central">测量</text>
                     </g>
 
-                    <!-- 6. 教心 (左侧外围) -->
-                    <g class="svg-node" data-key="jiaoxin" tabindex="0" style="--enter-delay: 0.70s;">
-                        <g class="svg-bubble">
-                            <circle cx="90" cy="328" r="42" fill="rgba(255,255,255,0.85)" stroke="#a1a1aa" stroke-width="1.5"/>
-                        </g>
-                        <text x="90" y="335" font-family="sans-serif" font-size="22" font-weight="500" fill="#71717a" text-anchor="middle">教心</text>
+                    <!-- 6. 教心 -->
+                    <g class="svg-node" data-key="jiaoxin" tabindex="0">
+                        <circle class="main-circle" cx="90" cy="328" r="42" fill="rgba(255,255,255,0.86)" stroke="#94a3b8" stroke-width="1.5"/>
+                        <text x="90" y="328" font-size="29" font-weight="500" fill="#52525b" text-anchor="middle" dominant-baseline="central">教心</text>
                     </g>
 
-                    <!-- 7. 发心 (左下角拓展) -->
-                    <g class="svg-node" data-key="faxin" tabindex="0" style="--enter-delay: 0.80s;">
-                        <g class="svg-bubble">
-                            <circle cx="118" cy="496" r="63" fill="rgba(255,255,255,0.85)" stroke="#a1a1aa" stroke-width="2"/>
-                        </g>
-                        <text x="118" y="504" font-family="sans-serif" font-size="27" font-weight="500" fill="#52525b" text-anchor="middle">发心</text>
+                    <!-- 7. 发心 -->
+                    <g class="svg-node" data-key="faxin" tabindex="0">
+                        <circle class="main-circle" cx="118" cy="496" r="63" fill="rgba(255,255,255,0.86)" stroke="#71717a" stroke-width="1.8"/>
+                        <text x="118" y="496" font-size="34" font-weight="500" fill="#3f3f46" text-anchor="middle" dominant-baseline="central">发心</text>
                     </g>
                 </svg>
 
-                <div id="svg-tooltip" class="svg-tooltip">
+                <div id="svg-tooltip" class="svg-tooltip" role="tooltip">
                     <div class="svg-tooltip-card">
                         <div id="svg-tooltip-title" class="svg-tooltip-title"></div>
                         <div id="svg-tooltip-body" class="svg-tooltip-sub"></div>
@@ -387,24 +154,184 @@
         </div>
     </main>
 
-    <!-- 工具模块索引区 -->
-    <section class="max-w-6xl mx-auto px-6 pb-24" id="module-section"><h2 class="text-xl font-bold text-slate-800 mb-6 pl-2 border-l-4 border-slate-700">学习空间</h2><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"><a class="liquid-glass rounded-2xl p-6 card-hover group" href="undergraduate/index.html"><div class="w-10 h-10 rounded-xl bg-white/60 border border-white flex items-center justify-center text-slate-700 mb-4"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></div><h3 class="text-lg font-semibold text-slate-800 mb-2">本科课程</h3><p class="text-slate-500 text-sm leading-relaxed">笔记 · 试题 · 闪卡</p></a><a class="liquid-glass rounded-2xl p-6 card-hover group" href="https://stingy-emperor-211.notion.site/3ff7cb52e98280ecb0dae82178cb8047?source=copy_link"><div class="w-10 h-10 rounded-xl bg-white/60 border border-white flex items-center justify-center text-slate-700 mb-4"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M9 12h6m-6 4h6M7 3h7l4 4v14H6V3h1m7 0v5h4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></div><h3 class="text-lg font-semibold text-slate-800 mb-2">本科毕业论文</h3><p class="text-slate-500 text-sm leading-relaxed">操作手册</p></a><a class="liquid-glass rounded-2xl p-6 card-hover group" href="methods/index.html"><div class="w-10 h-10 rounded-xl bg-white/60 border border-white flex items-center justify-center text-slate-700 mb-4"><svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M4 4v16h16M8 15l4-6 4 4 4-8" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"></path></svg></div><h3 class="text-lg font-semibold text-slate-800 mb-2">统计方法</h3><p class="text-slate-500 text-sm leading-relaxed">LPA · 缺失值 · RI-CLPM</p></a><a class="liquid-glass rounded-2xl p-6 card-hover group" href="article.html?id=metacognition"><div class="w-10 h-10 rounded-xl bg-white/60 border border-white flex items-center justify-center text-slate-700 mb-4"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></div><h3 class="text-lg font-semibold text-slate-800 mb-2">学习方法</h3><p class="text-slate-500 text-sm leading-relaxed">笔记 · 思维导图 · 复习</p></a><a class="liquid-glass rounded-2xl p-6 card-hover group" href="考研全攻略.html"><div class="w-10 h-10 rounded-xl bg-white/60 border border-white flex items-center justify-center text-slate-700 mb-4"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></div><h3 class="text-lg font-semibold text-slate-800 mb-2">考研备考</h3><p class="text-slate-500 text-sm leading-relaxed">考纲 · 规划</p></a><a class="liquid-glass rounded-2xl p-6 card-hover group" href="刷题.html"><div class="w-10 h-10 rounded-xl bg-white/60 border border-white flex items-center justify-center text-slate-700 mb-4"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></div><h3 class="text-lg font-semibold text-slate-800 mb-2">练习题库</h3><p class="text-slate-500 text-sm leading-relaxed">历年真题 · 章节习题</p></a><a class="liquid-glass rounded-2xl p-6 card-hover group" href="psychology40/index.html"><div class="w-10 h-10 rounded-xl bg-white/60 border border-white flex items-center justify-center text-slate-700 mb-4"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></div><h3 class="text-lg font-semibold text-slate-800 mb-2">研究探索</h3><p class="text-slate-500 text-sm leading-relaxed">40 项经典研究</p></a><a class="liquid-glass rounded-2xl p-6 card-hover group" href="资源合辑.html"><div class="w-10 h-10 rounded-xl bg-white/60 border border-white flex items-center justify-center text-slate-700 mb-4"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></div><h3 class="text-lg font-semibold text-slate-800 mb-2">资源合辑</h3><p class="text-slate-500 text-sm leading-relaxed">网课 · 笔记 · 资料</p></a></div></section>
+    <!-- 工具模块索引区：8 枚定制专属标识 -->
+    <section class="max-w-6xl mx-auto px-6 pb-24" id="module-section">
+        <div class="space-section-header">
+            <h2 class="space-section-title">学习空间</h2>
+        </div>
 
+        <div class="module-grid">
+            <!-- 1. 本科课程：翻开的书页 + 书签 -->
+            <a class="module-card" href="undergraduate/index.html" style="--card-tint: rgba(253, 240, 213, 0.45);">
+                <div class="module-card-top">
+                    <div class="module-icon-badge" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 6.5C10.5 5.3 8.5 4.8 6.5 4.8H4v13.4h2.5c2 0 4 .5 5.5 1.7 1.5-1.2 3.5-1.7 5.5-1.7H20V4.8h-2.5c-2 0-4 .5-5.5 1.7Z"/>
+                            <path d="M12 6.5v13.4"/>
+                            <path d="M15.5 4.8v5l1.5-1.1 1.5 1.1v-5"/>
+                        </svg>
+                    </div>
+                    <span class="module-arrow" aria-hidden="true">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </div>
+                <div class="module-card-body">
+                    <h3>本科课程</h3>
+                    <p>笔记 · 试题 · 闪卡</p>
+                </div>
+            </a>
+
+            <!-- 2. 本科毕业论文：手稿与钢笔尖 + NOTION 外链标签 -->
+            <a class="module-card" href="https://stingy-emperor-211.notion.site/3ff7cb52e98280ecb0dae82178cb8047?source=copy_link" target="_blank" rel="noopener" style="--card-tint: rgba(226, 217, 243, 0.4);">
+                <div class="module-card-top">
+                    <div class="module-icon-badge" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5L14 3.5Z"/>
+                            <path d="M14 3.5v5h5"/>
+                            <path d="M8.5 13h4.5M8.5 16.5h7"/>
+                        </svg>
+                    </div>
+                    <span class="module-tag">NOTION ↗</span>
+                </div>
+                <div class="module-card-body">
+                    <h3>本科毕业论文</h3>
+                    <p>操作手册</p>
+                </div>
+            </a>
+
+            <!-- 3. 统计方法：正态分布钟形曲线 -->
+            <a class="module-card" href="methods/index.html" style="--card-tint: rgba(226, 217, 243, 0.42);">
+                <div class="module-card-top">
+                    <div class="module-icon-badge" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M3 18.5h18"/>
+                            <path d="M4 17.5c3.5 0 4.5-11 8-11s4.5 11 8 11"/>
+                            <path d="M12 6.5v12" stroke-dasharray="2 2.5"/>
+                        </svg>
+                    </div>
+                    <span class="module-arrow" aria-hidden="true">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </div>
+                <div class="module-card-body">
+                    <h3>统计方法</h3>
+                    <p>LPA · 缺失值 · RI-CLPM</p>
+                </div>
+            </a>
+
+            <!-- 4. 学习方法：神经突触 / 思维导图节点 -->
+            <a class="module-card" href="article.html?id=metacognition" style="--card-tint: rgba(253, 240, 213, 0.45);">
+                <div class="module-card-top">
+                    <div class="module-icon-badge" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="2.6"/>
+                            <circle cx="5.5" cy="7" r="1.8"/>
+                            <circle cx="18.5" cy="7" r="1.8"/>
+                            <circle cx="6.5" cy="17.5" r="1.8"/>
+                            <circle cx="17.5" cy="17.5" r="1.8"/>
+                            <path d="M9.8 10.6 7 8.2M14.2 10.6 17 8.2M10.1 13.8 7.8 16.1M13.9 13.8l2.3 2.3"/>
+                        </svg>
+                    </div>
+                    <span class="module-arrow" aria-hidden="true">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </div>
+                <div class="module-card-body">
+                    <h3>学习方法</h3>
+                    <p>笔记 · 思维导图 · 复习</p>
+                </div>
+            </a>
+
+            <!-- 5. 考研备考：指南针 / 复习航标 -->
+            <a class="module-card" href="考研全攻略.html" style="--card-tint: rgba(241, 220, 228, 0.32);">
+                <div class="module-card-top">
+                    <div class="module-icon-badge" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="8.5"/>
+                            <polygon points="15.2 8.8 13.4 13.4 8.8 15.2 10.6 10.6 15.2 8.8"/>
+                        </svg>
+                    </div>
+                    <span class="module-arrow" aria-hidden="true">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </div>
+                <div class="module-card-body">
+                    <h3>考研备考</h3>
+                    <p>考纲 · 规划</p>
+                </div>
+            </a>
+
+            <!-- 6. 练习题库：真题勾选与核验 -->
+            <a class="module-card" href="刷题.html" style="--card-tint: rgba(253, 240, 213, 0.45);">
+                <div class="module-card-top">
+                    <div class="module-icon-badge" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="4.5" y="4" width="15" height="16" rx="2.5"/>
+                            <path d="m8.5 9.5 1.5 1.5 3-3"/>
+                            <path d="M8.5 15h7"/>
+                        </svg>
+                    </div>
+                    <span class="module-arrow" aria-hidden="true">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </div>
+                <div class="module-card-body">
+                    <h3>练习题库</h3>
+                    <p>历年真题 · 章节习题</p>
+                </div>
+            </a>
+
+            <!-- 7. 研究探索：双环视错觉 / 裂脑感知实验意象 -->
+            <a class="module-card" href="psychology40/index.html" style="--card-tint: rgba(226, 217, 243, 0.42);">
+                <div class="module-card-top">
+                    <div class="module-icon-badge" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="9.5" cy="12" r="5.5"/>
+                            <circle cx="14.5" cy="12" r="5.5"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="module-card-body">
+                    <h3>研究探索</h3>
+                    <p>40 项经典研究</p>
+                </div>
+            </a>
+
+            <!-- 8. 资源合辑：分层索引档案盒 -->
+            <a class="module-card" href="资源合辑.html" style="--card-tint: rgba(241, 220, 228, 0.3);">
+                <div class="module-card-top">
+                    <div class="module-icon-badge" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M4 13.5h16v4.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4.5Z"/>
+                            <path d="M5.5 9.5h13v4h-13z"/>
+                            <path d="M7 5.5h10v4H7z"/>
+                            <path d="M10 16.5h4"/>
+                        </svg>
+                    </div>
+                    <span class="module-arrow" aria-hidden="true">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </div>
+                <div class="module-card-body">
+                    <h3>资源合辑</h3>
+                    <p>网课 · 笔记 · 资料</p>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <script src="assets/site-ui.js"></script>
     <script>
         // 基于真实日期的考研进度计算逻辑
         document.addEventListener('DOMContentLoaded', () => {
             const now = new Date();
             const currentYear = now.getFullYear();
-
-            // 设定每年的考研初试日期（通常在12月20日左右）
             const examDate = new Date(currentYear, 11, 20);
-            // 设定全年的复习起点（设定为1月1日，便于计算全年全局进度）
             const startDate = new Date(currentYear, 0, 1);
 
             let targetExamDate = examDate;
             let cycleStartDate = startDate;
 
-            // 如果今天已经超过今年的考研日，进度条自动切换到明年
             if (now > examDate) {
                 targetExamDate = new Date(currentYear + 1, 11, 20);
                 cycleStartDate = new Date(currentYear + 1, 0, 1);
@@ -412,19 +339,14 @@
 
             const totalTime = targetExamDate - cycleStartDate;
             let elapsedTime = now - cycleStartDate;
-
             if (elapsedTime < 0) elapsedTime = 0;
 
-            let percent = (elapsedTime / totalTime) * 100;
-            if (percent > 100) percent = 100;
-            if (percent < 0) percent = 0;
-
+            let percent = Math.min(100, Math.max(0, (elapsedTime / totalTime) * 100));
             const daysLeft = Math.ceil((targetExamDate - now) / (1000 * 60 * 60 * 24));
             const finalPercent = Math.round(percent);
 
             setTimeout(() => {
                 document.getElementById('progress-bar').style.width = finalPercent + '%';
-
                 let current = 0;
                 if (finalPercent > 0) {
                     const interval = setInterval(() => {
@@ -436,19 +358,30 @@
                         document.getElementById('progress-text').innerText = current + '%';
                     }, 15);
                 }
-
                 document.getElementById('days-left').innerText = `距初试约 ${daysLeft} 天`;
-                document.getElementById('target-year').innerText = `考研复习进度`;
-            }, 300);
+            }, 260);
         });
 
+        // 七大学科星图交互 + 关联连线聚焦高亮
         document.addEventListener('DOMContentLoaded', () => {
             const tooltip = document.getElementById('svg-tooltip');
             const tooltipTitle = document.getElementById('svg-tooltip-title');
             const tooltipBody = document.getElementById('svg-tooltip-body');
-            const svg = document.querySelector('svg[viewBox="-24 -24 648 648"]');
-
+            const svg = document.getElementById('discipline-graph');
             if (!tooltip || !tooltipTitle || !tooltipBody || !svg) return;
+
+            const edges = svg.querySelectorAll('.svg-edge');
+            const highlightEdges = (key) => {
+                edges.forEach(edge => {
+                    if (!key) {
+                        edge.classList.remove('is-dimmed', 'is-highlighted');
+                        return;
+                    }
+                    const connected = edge.dataset.from === key || edge.dataset.to === key;
+                    edge.classList.toggle('is-highlighted', connected);
+                    edge.classList.toggle('is-dimmed', !connected);
+                });
+            };
 
             const contentMap = {
                 puxin: {
@@ -481,35 +414,20 @@
                 },
             };
 
-            const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-
             const positionTooltip = (clientX, clientY) => {
                 const wrap = tooltip.parentElement;
                 if (!wrap) return;
-
                 const wrapRect = wrap.getBoundingClientRect();
                 const tRect = tooltip.getBoundingClientRect();
 
-                const offsetX = 20; // 稍微增加偏移量，避免遮挡
-                const offsetY = 20;
+                let x = clientX - wrapRect.left + 18;
+                let y = clientY - wrapRect.top + 18;
 
-                let x = clientX - wrapRect.left + offsetX;
-                let y = clientY - wrapRect.top + offsetY;
+                if (x + tRect.width > wrapRect.width) x = clientX - wrapRect.left - tRect.width - 12;
+                if (y + tRect.height > wrapRect.height) y = clientY - wrapRect.top - tRect.height - 12;
 
-                // 边界检测：防止溢出右侧和底部
-                if (x + tRect.width > wrapRect.width) {
-                    x = clientX - wrapRect.left - tRect.width - 10; // 改为显示在鼠标左侧
-                }
-                if (y + tRect.height > wrapRect.height) {
-                    y = clientY - wrapRect.top - tRect.height - 10; // 改为显示在鼠标上方
-                }
-
-                // 确保不溢出左侧和顶部
-                x = Math.max(10, x);
-                y = Math.max(10, y);
-
-                tooltip.style.left = `${x}px`;
-                tooltip.style.top = `${y}px`;
+                tooltip.style.left = `${Math.max(10, x)}px`;
+                tooltip.style.top = `${Math.max(10, y)}px`;
             };
 
             const openTooltip = (node, clientX, clientY) => {
@@ -517,45 +435,43 @@
                 const content = key ? contentMap[key] : null;
                 if (!content) return;
 
+                highlightEdges(key);
+                svg.querySelector('.tooltip-active')?.classList.remove('tooltip-active');
                 node.classList.add('tooltip-active');
-                tooltipTitle.innerHTML = content.title; // 改为 innerHTML 以支持星星颜色
+                tooltipTitle.innerHTML = content.title;
                 tooltipBody.innerHTML = content.body;
 
-                // 先定位（设为 invisible 以便获取尺寸但不显示），再显示
-                tooltip.classList.add('invisible');
-                tooltip.classList.add('open');
-
-                // 强制重绘以确保尺寸正确
+                tooltip.classList.add('invisible', 'open');
                 tooltip.offsetHeight;
-
                 positionTooltip(clientX, clientY);
                 tooltip.classList.remove('invisible');
             };
 
             const closeTooltip = (node) => {
+                highlightEdges(null);
                 node.classList.remove('tooltip-active');
                 tooltip.classList.remove('open');
             };
 
-            const nodes = svg.querySelectorAll('.svg-node[data-key]');
-            nodes.forEach(node => {
-                node.addEventListener('pointerenter', (e) => {
-                    openTooltip(node, e.clientX, e.clientY);
+            document.addEventListener('pointerdown', e => {
+                const active = svg.querySelector('.tooltip-active');
+                if (active && !active.contains(e.target)) closeTooltip(active);
+            });
+            document.addEventListener('keydown', e => {
+                const active = svg.querySelector('.tooltip-active');
+                if (active && e.key === 'Escape') closeTooltip(active);
+            });
+            svg.querySelectorAll('.svg-node[data-key]').forEach(node => {
+                node.addEventListener('pointerenter', e => openTooltip(node, e.clientX, e.clientY));
+                node.addEventListener('pointermove', e => {
+                    if (tooltip.classList.contains('open')) positionTooltip(e.clientX, e.clientY);
                 });
-                node.addEventListener('pointermove', (e) => {
-                    if (!tooltip.classList.contains('open')) return;
-                    positionTooltip(e.clientX, e.clientY);
-                });
-                node.addEventListener('pointerleave', () => {
-                    closeTooltip(node);
-                });
+                node.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') closeTooltip(node); });
                 node.addEventListener('focus', () => {
                     const rect = node.getBoundingClientRect();
                     openTooltip(node, rect.left + rect.width / 2, rect.top + rect.height / 2);
                 });
-                node.addEventListener('blur', () => {
-                    closeTooltip(node);
-                });
+                node.addEventListener('blur', () => closeTooltip(node));
             });
         });
     </script>
