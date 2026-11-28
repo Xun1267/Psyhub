@@ -22,6 +22,48 @@
     document.documentElement.classList.toggle('site-motion-fallback', !event.viewTransition);
     if (reducedMotion.matches) event.viewTransition?.skipTransition();
   });
+
+  /* ── Speculative prefetch on hover / touch ───────────────────────── */
+  const prefetched = new Set();
+  function prefetch(href) {
+    if (prefetched.has(href)) return;
+    prefetched.add(href);
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.href = href;
+    link.as = 'document';
+    document.head.append(link);
+  }
+  document.addEventListener('pointerenter', e => {
+    const a = e.target.closest?.('a[href]');
+    if (!a) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin) return;
+    if (url.pathname === location.pathname && url.search === location.search) return;
+    prefetch(a.href);
+  }, { capture: true, passive: true });
+  document.addEventListener('touchstart', e => {
+    const a = e.target.closest?.('a[href]');
+    if (!a) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin) return;
+    prefetch(a.href);
+  }, { capture: true, passive: true });
+
+  /* ── Smooth exit animation for non-view-transition browsers ──────── */
+  if (!nativeTransitions && !reducedMotion.matches) {
+    document.addEventListener('click', e => {
+      const a = e.target.closest?.('a[href]');
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.defaultPrevented) return;
+      if (a.target === '_blank') return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin) return;
+      if (url.pathname === location.pathname && url.search === location.search) return;
+      e.preventDefault();
+      document.documentElement.classList.add('site-navigating');
+      setTimeout(() => { location.href = a.href; }, 120);
+    }, { capture: true });
+  }
   document.addEventListener('DOMContentLoaded', () => {
     const shell = document.querySelector('.site-shell');
     if (!shell) return;

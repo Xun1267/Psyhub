@@ -161,6 +161,10 @@ html body.site-ui {
 @keyframes site-page-in { from { opacity: 0; transform: translateY(14px) scale(.996); } to { opacity: 1; transform: none; } }
 .site-motion-fallback .site-stage { animation: site-page-in 280ms var(--site-ease) both; }
 
+/* JS-driven exit transition for browsers without native view-transitions */
+html.site-navigating body { opacity: 0; transform: translateY(-6px) scale(.998); }
+html body.site-ui { transition: opacity 140ms ease-out, transform 140ms ease-out; }
+
 /* Quiet content surfaces share the same rim, radius and color language. */
 .site-ui :is(.liquid-glass,.glass,.glass-card,.course-card,.ps40-card,.ps40-detail__block,.question-card) {
   border: 1px solid rgb(255 255 255 / .9);
@@ -287,6 +291,7 @@ body[data-site-page='resources'] > main { padding-top: 30px; }
   @view-transition { navigation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   .site-ui *, .site-ui *::before, .site-ui *::after { scroll-behavior: auto !important; animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; transition-delay: 0s !important; }
+  html.site-navigating body { opacity: 1 !important; transform: none !important; }
 }
 @media (prefers-reduced-transparency: reduce) { .site-glass-optics, .site-shell .site-menu-panel { background: #f8f7f4; backdrop-filter: none; } }
 @media print { .site-shell, .site-skip { display: none !important; } html body.site-ui { padding-top: 0 !important; background: white !important; } }
