@@ -58,7 +58,7 @@ html body.site-ui {
   -webkit-font-smoothing: antialiased;
 }
 .site-ui .grid-bg, .site-ui .ambient-blob { display: none !important; }
-.site-ui :is(.page-enter,.reveal-up,.scroll-reveal,.svg-node,.svg-bubble,.svg-line) {
+.site-ui :is(.page-enter,.reveal-up,.scroll-reveal) {
   animation: none !important;
   opacity: 1 !important;
   transform: none !important;
@@ -149,21 +149,21 @@ html body.site-ui {
 
 /* One page transition for every static document, with persistent navigation. */
 @view-transition { navigation: auto; }
-::view-transition-group(root) { animation-duration: 320ms; animation-timing-function: var(--site-ease); }
-::view-transition-old(root) { animation: site-page-out 160ms ease-out both; }
-::view-transition-new(root) { animation: site-page-in 320ms var(--site-ease) both; }
+::view-transition-group(root) { animation-duration: 240ms; animation-timing-function: var(--site-ease); }
+::view-transition-old(root) { animation: site-page-out 130ms ease-out both; }
+::view-transition-new(root) { animation: site-page-in 240ms var(--site-ease) both; }
 ::view-transition-image-pair(root) { isolation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
 ::view-transition-group(site-navigation) { z-index: 10; animation: none; }
 ::view-transition-old(site-navigation) { display: none; }
 ::view-transition-new(site-navigation) { animation: none; }
-@keyframes site-page-out { to { opacity: 0; transform: translateY(-6px) scale(.998); } }
-@keyframes site-page-in { from { opacity: 0; transform: translateY(14px) scale(.996); } to { opacity: 1; transform: none; } }
-.site-motion-fallback .site-stage { animation: site-page-in 280ms var(--site-ease) both; }
+@keyframes site-page-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes site-page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.site-motion-fallback .site-stage { animation: site-page-in 240ms var(--site-ease) both; }
 
 /* JS-driven exit transition for browsers without native view-transitions */
-html.site-navigating body { opacity: 0; transform: translateY(-6px) scale(.998); }
-html body.site-ui { transition: opacity 140ms ease-out, transform 140ms ease-out; }
+.site-stage { transition: opacity 120ms ease-out, transform 120ms ease-out; }
+html.site-navigating .site-stage { opacity: 0; transform: translateY(-6px); }
 
 /* Quiet content surfaces share the same rim, radius and color language. */
 .site-ui :is(.liquid-glass,.glass,.glass-card,.course-card,.ps40-card,.ps40-detail__block,.question-card) {
