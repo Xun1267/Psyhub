@@ -2,6 +2,7 @@
 (() => {
   const reducedTransparency = matchMedia('(prefers-reduced-transparency: reduce)');
   const nativeTransitions = 'onpageswap' in window && 'onpagereveal' in window;
+  const scriptBase = document.currentScript?.src ? new URL('.', document.currentScript.src) : null;
   let keyboardNavigation = false;
   document.addEventListener('keydown', event => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -21,48 +22,38 @@
     document.documentElement.classList.toggle('site-motion-fallback', !event.viewTransition);
   });
 
-  /* ── Speculation Rules (prerender on hover) + prefetch fallback ──── */
-  if (HTMLScriptElement.supports?.('speculationrules')) {
-    const rule = document.createElement('script');
-    rule.type = 'speculationrules';
-    rule.textContent = JSON.stringify({
-      prerender: [{
-        where: {
-          and: [
-            { href_matches: '/*' },
-            { not: { selector_matches: '[target="_blank"]' } }
-          ]
-        },
-        eagerness: 'moderate'
-      }]
-    });
-    document.head.append(rule);
-  }
+  /* ── Hover / touch prefetch + idle nav & shared-CSS warm-up ────── */
   const prefetched = new Set();
-  function prefetch(href) {
+  function prefetch(href, as = 'document') {
     if (prefetched.has(href)) return;
     prefetched.add(href);
     const link = document.createElement('link');
     link.rel = 'prefetch';
     link.href = href;
-    link.as = 'document';
+    link.as = as;
     document.head.append(link);
   }
-  document.addEventListener('pointerenter', e => {
-    const a = e.target.closest?.('a[href]');
-    if (!a) return;
+  function prefetchIfSameOrigin(a) {
+    if (!a || a.target === '_blank') return;
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin) return;
     if (url.pathname === location.pathname && url.search === location.search) return;
-    prefetch(a.href);
+    prefetch(a.href, 'document');
+  }
+  document.addEventListener('pointerenter', e => {
+    prefetchIfSameOrigin(e.target.closest?.('a[href]'));
   }, { capture: true, passive: true });
   document.addEventListener('touchstart', e => {
-    const a = e.target.closest?.('a[href]');
-    if (!a) return;
-    const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin) return;
-    prefetch(a.href);
+    prefetchIfSameOrigin(e.target.closest?.('a[href]'));
   }, { capture: true, passive: true });
+  window.addEventListener('load', () => {
+    const run = () => {
+      document.querySelectorAll('.site-nav-links a[href], .site-topic-links a[href]').forEach(prefetchIfSameOrigin);
+      if (scriptBase) prefetch(new URL('tailwind.css', scriptBase).href, 'style');
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1200 });
+    else setTimeout(run, 250);
+  }, { once: true });
 
   /* ── Smooth exit animation for non-view-transition browsers ──────── */
   if (!nativeTransitions) {
@@ -79,6 +70,31 @@
     }, { capture: true });
   }
   document.addEventListener('DOMContentLoaded', () => {
+    if (HTMLScriptElement.supports?.('speculationrules')) {
+      const rule = document.createElement('script');
+      rule.type = 'speculationrules';
+      rule.textContent = JSON.stringify({
+        prefetch: [{
+          where: {
+            and: [
+              { href_matches: '/*' },
+              { selector_matches: '.site-nav-links a[href], .site-topic-links a[href]' }
+            ]
+          },
+          eagerness: 'eager'
+        }],
+        prerender: [{
+          where: {
+            and: [
+              { href_matches: '/*' },
+              { not: { selector_matches: '[target="_blank"]' } }
+            ]
+          },
+          eagerness: 'moderate'
+        }]
+      });
+      document.head.append(rule);
+    }
     const shell = document.querySelector('.site-shell');
     if (!shell) return;
     for (const element of document.body.children) {
