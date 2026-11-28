@@ -1,6 +1,5 @@
 /* Progressive enhancement for static pages. Navigation remains native. */
 (() => {
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const reducedTransparency = matchMedia('(prefers-reduced-transparency: reduce)');
   const nativeTransitions = 'onpageswap' in window && 'onpagereveal' in window;
   let keyboardNavigation = false;
@@ -15,12 +14,11 @@
     document.documentElement.classList.remove('site-keyboard');
   }, true);
   window.addEventListener('pageswap', event => {
-    if (keyboardNavigation || reducedMotion.matches) event.viewTransition?.skipTransition();
+    if (keyboardNavigation) event.viewTransition?.skipTransition();
   });
   if (!nativeTransitions) document.documentElement.classList.add('site-motion-fallback');
   window.addEventListener('pagereveal', event => {
     document.documentElement.classList.toggle('site-motion-fallback', !event.viewTransition);
-    if (reducedMotion.matches) event.viewTransition?.skipTransition();
   });
 
   /* ── Speculative prefetch on hover / touch ───────────────────────── */
@@ -51,7 +49,7 @@
   }, { capture: true, passive: true });
 
   /* ── Smooth exit animation for non-view-transition browsers ──────── */
-  if (!nativeTransitions && !reducedMotion.matches) {
+  if (!nativeTransitions) {
     document.addEventListener('click', e => {
       const a = e.target.closest?.('a[href]');
       if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.defaultPrevented) return;
@@ -99,7 +97,7 @@
         frame = requestAnimationFrame(() => positionIndicator(target, keyboard));
       }
       function positionIndicator(target, keyboard) {
-        indicator.style.transition = keyboard || reducedMotion.matches ? 'none' : '';
+        indicator.style.transition = keyboard ? 'none' : '';
         indicator.style.width = `${target.offsetWidth}px`;
         indicator.style.transform = `translateX(${target.offsetLeft}px)`;
         indicator.style.opacity = '1';
@@ -131,7 +129,7 @@
     const map = svg.querySelector('feImage');
     let sizeKey = '';
     function renderLens() {
-      if (reducedTransparency.matches || reducedMotion.matches) {
+      if (reducedTransparency.matches) {
         optics.style.backdropFilter = '';
         return;
       }
@@ -169,7 +167,6 @@
     let resizeTimer;
     new ResizeObserver(() => { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderLens, 100); }).observe(bar);
     reducedTransparency.addEventListener('change', renderLens);
-    reducedMotion.addEventListener('change', renderLens);
     renderLens();
   });
 })();

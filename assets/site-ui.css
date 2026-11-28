@@ -287,12 +287,6 @@ body[data-site-page='resources'] > main { padding-top: 30px; }
   .site-ui .site-context-bar > div { min-width: 0; }
   .site-ui .site-context-bar { gap: 12px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none; }
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
-  .site-ui *, .site-ui *::before, .site-ui *::after { scroll-behavior: auto !important; animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; transition-delay: 0s !important; }
-  html.site-navigating body { opacity: 1 !important; transform: none !important; }
-}
 @media (prefers-reduced-transparency: reduce) { .site-glass-optics, .site-shell .site-menu-panel { background: #f8f7f4; backdrop-filter: none; } }
 @media print { .site-shell, .site-skip { display: none !important; } html body.site-ui { padding-top: 0 !important; background: white !important; } }
 

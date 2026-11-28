@@ -67,9 +67,6 @@ body {
 .stats { color: var(--psy-text) !important; }
 .stats > * { color: inherit; }
 :is(a, button):focus-visible { outline: 2px solid #475569; outline-offset: 4px; }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
-}
 .glass-button, .btn, button {
   border-radius: 16px !important;
 }
